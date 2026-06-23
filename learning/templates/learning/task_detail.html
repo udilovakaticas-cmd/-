@@ -1,0 +1,97 @@
+﻿{% extends 'learning/base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="task-shell">
+    <aside class="task-side panel">
+        <div class="task-side-top">
+            <img src="{% static 'learning/img/mascots/mascot-laptop-thumb.png' %}" alt="Маскот KiberOne">
+            <div>
+                <div class="eyebrow">Практика</div>
+                <h2>{{ task.lesson.module.title }}</h2>
+            </div>
+        </div>
+
+        <div class="task-meta-list">
+            <div><span>Курс</span><strong>{{ task.lesson.module.course.title }}</strong></div>
+            <div><span>Урок</span><strong>{{ task.lesson.title }}</strong></div>
+            <div><span>Сложность</span><strong>Уровень {{ task.difficulty_level }}</strong></div>
+            <div><span>Баллы</span><strong>{{ task.points }}</strong></div>
+        </div>
+
+        <a class="btn secondary full" href="{% url 'lesson_detail' task.lesson.id %}">Вернуться к уроку</a>
+    </aside>
+
+    <main class="task-main panel">
+        <div class="task-title-row">
+            <div>
+                <div class="eyebrow">Практическое задание</div>
+                <h1>{{ task.title }}</h1>
+            </div>
+            <span class="badge cyan">{{ task.recommended_time }} сек.</span>
+        </div>
+
+        <div class="task-description">
+            <h3>Что нужно сделать</h3>
+            <p>{{ task.description }}</p>
+        </div>
+
+        <div class="task-steps-card">
+            <h3>Порядок выполнения</h3>
+            <ol>
+                <li>Открой материал урока и повтори пример по теме.</li>
+                <li>Выполни действие, указанное в задании.</li>
+                <li>Нажми кнопку ниже, чтобы сохранить результат в личном кабинете.</li>
+            </ol>
+        </div>
+
+        <form class="task-answer-card complete-task-card" method="post">
+            {% csrf_token %}
+            <input type="hidden" name="answer" value="готово">
+            <div>
+                <strong>Задание выполнено?</strong>
+                <p class="muted">После подтверждения система начислит баллы и сохранит результат.</p>
+            </div>
+            <button class="btn" type="submit">Отметить выполненным</button>
+        </form>
+
+        {% if message %}
+            <div class="task-result-card {% if is_correct %}ok{% else %}warn{% endif %}">
+                <div>
+                    <span>{% if is_correct %}Результат принят{% else %}Нужна повторная попытка{% endif %}</span>
+                    <strong>{{ message }}</strong>
+                </div>
+                {% if result %}
+                    <span class="badge">{{ result.score }} баллов</span>
+                {% endif %}
+            </div>
+        {% endif %}
+    </main>
+
+    <aside class="task-side-column">
+        <section class="panel info-panel">
+            <h2>После практики</h2>
+            <p class="muted">Пройди тест по теме, чтобы система рассчитала процент успешности и обновила уровень сложности.</p>
+            {% for test in module_tests %}
+                <a class="btn full" href="{% url 'test_detail' test.id %}">Пройти тест</a>
+            {% empty %}
+                <p class="muted">Тесты по теме пока не добавлены.</p>
+            {% endfor %}
+        </section>
+
+        <section class="panel">
+            <h2>Похожие задания</h2>
+            <div class="mini-list">
+                {% for related in related_tasks %}
+                    <a href="{% url 'task_detail' related.id %}">
+                        <span>{{ related.title }}</span>
+                        <strong>ур. {{ related.difficulty_level }}</strong>
+                    </a>
+                {% empty %}
+                    <p class="muted">Похожие задания появятся после добавления материалов.</p>
+                {% endfor %}
+            </div>
+        </section>
+    </aside>
+</section>
+{% endblock %}

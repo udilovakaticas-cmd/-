@@ -1,0 +1,75 @@
+﻿{% extends 'learning/base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="lesson-shell">
+    <aside class="lesson-sidebar panel">
+        <div class="eyebrow">Учебный материал</div>
+        <h1>{{ lesson.title }}</h1>
+        <p class="muted">{{ lesson.content }}</p>
+        <div class="lesson-meta-list">
+            <div><span>Тип урока</span><strong>{{ lesson.lesson_type }}</strong></div>
+            <div><span>Порядок</span><strong>{{ lesson.order_number }}</strong></div>
+            <div><span>Заданий</span><strong>{{ tasks|length }}</strong></div>
+        </div>
+        {% if user.studentprofile %}
+        <form class="lesson-complete-form" method="post">
+            {% csrf_token %}
+            <button class="btn secondary full" type="submit">
+                {% if lesson_completed %}Урок изучен{% else %}Отметить урок изученным{% endif %}
+            </button>
+        </form>
+        {% endif %}
+        <a class="btn ghost" href="{% url 'dashboard' %}">В кабинет</a>
+        <img class="lesson-mascot" src="{% static 'learning/img/mascots/mascot-laptop.png' %}" alt="">
+    </aside>
+
+    <main class="lesson-main">
+        <div class="lesson-hero panel">
+            <div>
+                <div class="eyebrow">Материал урока</div>
+                <h2>{{ lesson.title }}</h2>
+                <p class="muted">Ознакомьтесь с презентацией, затем выполните практические задания.</p>
+            </div>
+            {% if lesson.pdf_file %}<a class="btn secondary" href="{{ lesson.pdf_file.url }}" target="_blank">Открыть PDF</a>{% endif %}
+        </div>
+
+        <section class="lesson-viewer panel">
+            {% if message %}
+                <div class="lesson-complete-message">{{ message }}</div>
+            {% endif %}
+            {% if lesson.pdf_file %}
+                <iframe src="{{ lesson.pdf_file.url }}"></iframe>
+            {% else %}
+                <div class="empty">PDF-материал для этого урока пока не прикреплен.</div>
+            {% endif %}
+        </section>
+    </main>
+
+    <aside class="lesson-tasks">
+        <section class="panel">
+            <h2>Практические задания</h2>
+            <div class="task-list">
+                {% for task in tasks %}
+                <div class="lesson-task-card">
+                    <div>
+                        <h3>{{ task.title }}</h3>
+                        <p class="muted">{{ task.description }}</p>
+                        <div class="lesson-task-meta"><span class="badge cyan">Уровень: {{ task.difficulty_level }}</span><span class="badge">{{ task.points }} баллов</span></div>
+                    </div>
+                    <a class="btn secondary small" href="{% url 'task_detail' task.id %}">Выполнить</a>
+                </div>
+                {% empty %}
+                <div class="empty">Задания пока не добавлены.</div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="panel lesson-tip-panel">
+            <h2>Подсказка</h2>
+            <p class="muted">Если задание кажется сложным, вернитесь к материалу урока и повторите пример.</p>
+            <div class="progress"><span style="width: 42%;"></span></div>
+        </section>
+    </aside>
+</section>
+{% endblock %}

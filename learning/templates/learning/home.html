@@ -1,0 +1,27 @@
+﻿{% extends 'learning/base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-panel">
+        <div class="eyebrow">KIBERONE Adaptive</div>
+        <h1>Адаптивное обучение программированию</h1>
+        <p class="muted">Платформа подбирает уроки, тесты и практические задания под уровень ученика, помогает отслеживать прогресс и формировать индивидуальный маршрут обучения.</p>
+        <div class="actions">
+            <a class="btn secondary" href="{% url 'register' %}">Начать обучение</a>
+            <a class="btn" href="{% url 'login' %}">Войти в систему</a>
+        </div>
+    </div>
+    <div class="mascot-card hero-mascot-card" aria-hidden="true">
+        <img class="hero-mascot-img" src="{% static 'learning/img/mascot.png' %}" alt="">
+    </div>
+</section>
+
+<div class="info-grid">
+    <div class="card"><div class="card-icon">01</div><h3>Индивидуальный маршрут</h3><p class="muted">Сложность заданий меняется по результатам тестов и выполненных упражнений.</p></div>
+    <div class="card"><div class="card-icon">02</div><h3>Практические задания</h3><p class="muted">Курсы, уроки, тесты и упражнения помогают закреплять навыки программирования.</p></div>
+    <div class="card"><div class="card-icon">03</div><h3>Прогресс ученика</h3><p class="muted">Баллы, рекомендации и история обучения отображаются в личном кабинете.</p></div>
+</div>
+{% endblock %}
+
+

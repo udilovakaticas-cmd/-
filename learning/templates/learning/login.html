@@ -1,0 +1,29 @@
+﻿{% extends 'learning/base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="auth-layout login-layout">
+    <aside class="auth-visual panel login-visual">
+        <img class="auth-mascot" src="{% static 'learning/img/mascot.png' %}" alt="">
+        <div class="auth-note">
+            <h2>Возвращайтесь к обучению</h2>
+            <div class="list-row"><span>Защищенный вход</span><span class="badge cyan">доступ</span></div>
+            <div class="list-row"><span>Определение роли</span><span class="badge">профиль</span></div>
+            <div class="list-row"><span>Переход в кабинет</span><span class="badge green">маршрут</span></div>
+        </div>
+    </aside>
+
+    <form class="form-card login-card" method="post">
+        {% csrf_token %}
+        <div class="eyebrow">Доступ к системе</div>
+        <h1>Вход в систему</h1>
+        <p class="muted">Авторизуйтесь, чтобы перейти в личный кабинет и продолжить работу с курсами, тестами и заданиями.</p>
+
+        <div class="form-field"><label>Email или логин</label><input type="text" name="username" required></div>
+        <div class="form-field"><label>Пароль</label><input type="password" name="password" required></div>
+
+        <div class="actions"><button class="btn secondary" type="submit">Войти</button><a class="btn ghost" href="{% url 'register' %}">Зарегистрироваться</a></div>
+        {% if error %}<div class="error">{{ error }}</div>{% endif %}
+    </form>
+</section>
+{% endblock %}

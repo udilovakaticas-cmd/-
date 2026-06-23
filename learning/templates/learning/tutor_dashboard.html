@@ -1,0 +1,144 @@
+﻿{% extends 'learning/base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="tutor-board">
+    <aside class="tutor-board-sidebar">
+        <div class="tutor-photo">М</div>
+        <h2>{{ user.first_name|default:'Мария' }} {{ user.last_name|default:'Сергеевна' }}</h2>
+        <p>Тьютор</p>
+        <div class="tutor-sidebar-stat"><span>У</span><div><strong>{{ student_rows|length }}</strong><small>учеников</small></div></div>
+        <div class="tutor-sidebar-stat"><span>К</span><div><strong>4</strong><small>курса</small></div></div>
+        <div class="tutor-sidebar-menu">
+            <a href="#tutor-notifications">Уведомления <b>3</b></a>
+            <a href="#assign-task">Назначить задание</a>
+            <a href="#tutor-help">Помощь</a>
+        </div>
+    </aside>
+
+    <main class="tutor-board-main">
+        <div class="tutor-board-hero">
+            <div>
+                <h1>Личный кабинет тьютора</h1>
+                <p>Контроль прогресса и сопровождение обучения</p>
+            </div>
+            <img src="{% static 'learning/img/mascots/mascot-k1.png' %}" alt="">
+        </div>
+
+        <div class="tutor-board-grid">
+            <section class="tutor-board-center">
+                <div class="tutor-board-card tutor-students-card">
+                    <div class="tutor-card-head">
+                        <h2><span>У</span> Закрепленные обучающиеся</h2>
+                        <button class="mini-filter" type="button">Все ученики ›</button>
+                    </div>
+                    {% if student_rows %}
+                    <table class="tutor-students-table">
+                        <tr>
+                            <th>Ученик</th><th>Курс</th><th>Прогресс</th><th>Последний результат</th><th>Уровень</th><th>Активность</th>
+                        </tr>
+                        {% for row in student_rows %}
+                        <tr>
+                            <td><div class="student-cell"><div class="student-face">{{ row.student.user.first_name|first|default:'У' }}</div><span>{{ row.student.user.first_name|default:'Ученик' }}</span></div></td>
+                            <td>Основы Scratch</td>
+                            <td><div class="progress tutor-progress"><span style="width: {{ row.progress_percent }}%;"></span></div><small>{{ row.progress_percent }}%</small></td>
+                            <td>{% if row.last_test %}<strong class="result-ok">{{ row.last_test.percent_result }}%</strong>{% else %}<span class="muted">нет данных</span>{% endif %}</td>
+                            <td><span class="badge green">Начальный</span></td>
+                            <td>15.05.2026</td>
+                        </tr>
+                        {% endfor %}
+                    </table>
+                    {% else %}
+                    <div class="empty">Пока нет закрепленных учеников.</div>
+                    {% endif %}
+                    <div class="show-more">Показать еще ˅</div>
+                </div>
+
+                <div id="tutor-notifications" class="tutor-board-card tutor-recommendations-wide">
+                    <h2>Рекомендации системы</h2>
+                    {% if student_rows %}
+                        {% for row in student_rows %}
+                            {% if row.last_test and row.last_test.percent_result < 50 %}
+                                <div class="recommendation-line red">
+                                    <strong>{{ row.student.user.first_name|default:'Ученику' }} рекомендуется повторить материал и выполнить задания начального уровня.</strong>
+                                    <button class="recommendation-action" type="button">Назначить</button>
+                                </div>
+                            {% elif row.last_test and row.last_test.percent_result < 80 %}
+                                <div class="recommendation-line yellow">
+                                    <strong>{{ row.student.user.first_name|default:'Ученику' }} стоит закрепить тему дополнительными практическими заданиями.</strong>
+                                    <button class="recommendation-action" type="button">Открыть</button>
+                                </div>
+                            {% elif row.last_test %}
+                                <div class="recommendation-line cyan">
+                                    <strong>{{ row.student.user.first_name|default:'Ученик' }} показывает хороший результат и может перейти к следующему уровню.</strong>
+                                    <button class="recommendation-action" type="button">Перейти</button>
+                                </div>
+                            {% else %}
+                                <div class="recommendation-line yellow">
+                                    <strong>Для {{ row.student.user.first_name|default:'ученика' }} пока нет результатов тестирования. Рекомендуется пройти первый тест.</strong>
+                                    <button class="recommendation-action" type="button">Тест</button>
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty">Рекомендации появятся после закрепления учеников за тьютором.</div>
+                    {% endif %}
+                </div>
+            </section>
+
+            <aside class="tutor-board-right">
+                <div class="tutor-board-card">
+                    <h2>Проблемные темы</h2>
+                    <div class="risk-row"><span>Циклы</span><b class="risk-high">Высокий риск</b></div>
+                    <div class="risk-row"><span>Условия</span><b class="risk-mid">Средний риск</b></div>
+                    <div class="risk-row"><span>Переменные</span><b class="risk-mid">Средний риск</b></div>
+                </div>
+
+                <div class="tutor-board-card">
+                    <h2>Результаты тестирования</h2>
+                    <div class="mini-bars"><div style="height:85%"><span>85%</span></div><div style="height:62%"><span>62%</span></div><div style="height:78%"><span>78%</span></div><div style="height:55%"><span>55%</span></div></div>
+                    <div class="bar-labels"><span>Модуль 1</span><span>Модуль 2</span><span>Модуль 3</span><span>Модуль 4</span></div>
+                </div>
+
+                <div id="assign-task" class="tutor-board-card">
+                    <h2>Назначить задание</h2>
+                    {% if assignment_message %}<div class="success">{{ assignment_message }}</div>{% endif %}
+                    {% if assignment_error %}<div class="error">{{ assignment_error }}</div>{% endif %}
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="form-field">
+                            <label>Ученик</label>
+                            <select name="student_id" required>
+                                <option value="">Выберите ученика</option>
+                                {% for row in student_rows %}
+                                <option value="{{ row.student.id }}">{{ row.student.user.first_name }} {{ row.student.user.last_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-field">
+                            <label>Задание</label>
+                            <select name="task_id" required>
+                                <option value="">Выберите задание</option>
+                                {% for task in tasks %}
+                                <option value="{{ task.id }}">{{ task.lesson.module.title }} - {{ task.title }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-field">
+                            <label>Комментарий</label>
+                            <input type="text" name="comment" placeholder="Например: повторить тему циклов">
+                        </div>
+                        <button class="btn secondary" type="submit">Назначить</button>
+                    </form>
+                </div>
+
+                <div id="tutor-help" class="tutor-board-card">
+                    <h2>Помощь</h2>
+                    <p class="muted">Выберите ученика, модуль и задание. После назначения упражнение появится в личном кабинете ребенка.</p>
+                </div>
+            </aside>
+        </div>
+    </main>
+</section>
+{% endblock %}
+

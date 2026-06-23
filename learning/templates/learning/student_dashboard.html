@@ -1,0 +1,228 @@
+﻿{% extends 'learning/base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="kid-dashboard-shell">
+    <div class="kid-welcome">
+        <div>
+            <h1>Личный кабинет ребенка</h1>
+            <p>Добро пожаловать в мир программирования!</p>
+        </div>
+        <img class="kid-welcome-mascot" src="{% static 'learning/img/mascots/mascot-wave.png' %}" alt="">
+    </div>
+
+    <div class="kid-dashboard-grid">
+        <aside class="kid-profile-card">
+            <div class="kid-profile-top">
+                <div class="kid-avatar avatar-display {{ profile.avatar|default:'avatar-1' }}"><span>{{ avatar_icon }}</span></div>
+                <h2>{{ user.first_name|default:'Ученик' }}</h2>
+                <p>{% if profile.age %}{{ profile.age }} лет{% else %}10 лет{% endif %}</p>
+            </div>
+            <form class="avatar-change-form" method="post">
+                {% csrf_token %}
+                <label>Сменить аватар</label>
+                <div class="avatar-choice-row compact">
+                    {% for value, label in avatar_choices %}
+                    <label class="avatar-choice">
+                        <input type="radio" name="avatar" value="{{ value }}" {% if profile.avatar == value %}checked{% endif %} onchange="this.form.submit()">
+                        <span class="avatar-swatch {{ value }}">{{ label }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </form>
+            <div class="kid-profile-list">
+                <div class="kid-profile-item"><span class="kid-icon">★</span><div><strong>Уровень</strong><p>{{ current_level_label|capfirst }}</p></div></div>
+                <div class="kid-profile-item"><span class="kid-icon">▥</span><div><strong>Общий прогресс</strong><p>{{ progress_percent }}%</p><div class="progress"><span style="width: {{ progress_percent }}%;"></span></div></div></div>
+                <div class="kid-profile-item"><span class="kid-icon">🏆</span><div><strong>Достижения</strong><p>{{ profile.total_score }} баллов</p></div></div>
+                <div class="kid-profile-item"><span class="kid-icon">☑</span><div><strong>Занятия</strong><p>{{ test_results|length }} тестов пройдено</p></div></div>
+            </div>
+        </aside>
+
+        <main class="kid-main-column">
+            <section class="kid-card kid-course-card">
+                <div class="kid-card-title"><span class="kid-icon small">▣</span><h2>Направления обучения</h2></div>
+                <div class="kid-course-content">
+                    <div class="scratch-preview"><img src="{% static 'learning/img/mascots/mascot-laptop-thumb.png' %}" alt=""></div>
+                    <div class="kid-course-info">
+                        <h3>{% if courses %}{{ courses|length }} направлений KIBERONE{% else %}Курсы пока не добавлены{% endif %}</h3>
+                        <p class="muted">Следующий урок</p>
+                        <h2>{% if next_lesson %}{{ next_lesson.title }}{% else %}События и движение спрайта{% endif %}</h2>
+                        <div class="progress"><span style="width: {{ progress_percent }}%;"></span></div>
+                        <div class="kid-course-footer"><span>{{ progress_percent }}%</span>{% if next_lesson %}<a class="btn secondary small" href="{% url 'lesson_detail' next_lesson.id %}">Продолжить урок</a>{% else %}<a class="btn secondary small" href="#">Продолжить урок</a>{% endif %}</div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="kid-card kid-route-card">
+                <div class="kid-card-title"><span class="kid-icon small">▤</span><h2>Учебный маршрут</h2></div>
+                <div class="adaptive-strip">
+                    <div>
+                        <strong>Адаптивный подбор: {{ current_level_label }} уровень</strong>
+                        <span>Система показывает задания и тесты, соответствующие текущему уровню ученика.</span>
+                    </div>
+                    <span class="badge cyan">уровень {{ profile.current_level }}</span>
+                </div>
+                <div class="kid-route-list">
+                    {% for row in module_rows %}
+                    <details class="kid-module-details" {% if forloop.first %}open{% endif %}>
+                        <summary>
+                            <span class="module-number">{{ forloop.counter }}</span>
+                            <strong><small>{{ row.module.course.title }}</small>{{ row.module.title }}</strong>
+                            <span class="badge {{ row.status_class }}">{{ row.status_label }}</span>
+                        </summary>
+
+                        <div class="kid-module-content">
+                            <div class="kid-topic-column">
+                                <h3>Темы</h3>
+                                <div class="kid-topic-list">
+                                    {% for lesson in row.lessons %}
+                                    <a class="kid-topic-link {% if lesson.id in completed_lesson_ids %}completed{% endif %}" href="{% url 'lesson_detail' lesson.id %}">
+                                        <span>{{ forloop.counter }}</span>
+                                        <div>
+                                            <strong>{{ lesson.title }}</strong>
+                                            <small>{% if lesson.id in completed_lesson_ids %}изучено{% else %}{{ lesson.lesson_type|default:'урок' }}{% endif %}</small>
+                                        </div>
+                                    </a>
+                                    {% empty %}
+                                    <div class="empty">Темы пока не добавлены.</div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                            <div class="kid-topic-column">
+                                <h3>Практика</h3>
+                                <div class="kid-route-actions">
+                                    {% for task in row.tasks %}
+                                    <a class="kid-route-action" href="{% url 'task_detail' task.id %}">
+                                        <div><strong>{{ task.title }}</strong><small>{{ task.lesson.title }}</small></div>
+                                        <span class="badge {% if task.difficulty_level == profile.current_level %}cyan{% elif task.difficulty_level == 1 %}green{% elif task.difficulty_level == 2 %}cyan{% else %}red{% endif %}">{% if task.difficulty_level == profile.current_level %}Рекомендовано{% elif task.difficulty_level == 1 %}Легко{% elif task.difficulty_level == 2 %}Средне{% else %}Сложно{% endif %}</span>
+                                    </a>
+                                    {% empty %}
+                                    <div class="empty">Задания пока не добавлены.</div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                            <div class="kid-topic-column">
+                                <h3>Тесты</h3>
+                                <div class="kid-route-actions">
+                                    {% for test in row.tests %}
+                                    <a class="kid-route-action test-action" href="{% url 'test_detail' test.id %}">
+                                        <div><strong>{{ test.title }}</strong><small>{{ test.description }}</small></div>
+                                        <span>Пройти</span>
+                                    </a>
+                                    {% empty %}
+                                    <div class="empty">Тесты пока не добавлены.</div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </details>
+                    {% empty %}
+                    <div class="empty">Модули пока не добавлены.</div>
+                    {% endfor %}
+                </div>
+            </section>
+        </main>
+
+        <aside class="kid-side-column">
+            <section class="kid-card">
+                <div class="kid-card-title"><span class="kid-icon small">!</span><h2>Назначено тьютором</h2></div>
+                <div class="kid-task-list">
+                    {% for assignment in assigned_tasks %}
+                    <div class="kid-task-row">
+                        <div>
+                            <strong>{{ assignment.task.title }}</strong>
+                            <p>{{ assignment.task.lesson.module.title }}</p>
+                            {% if assignment.comment %}<span class="muted">{{ assignment.comment }}</span>{% endif %}
+                        </div>
+                        <a class="btn secondary small" href="{% url 'task_detail' assignment.task.id %}">Открыть</a>
+                    </div>
+                    {% empty %}
+                    <div class="empty">Дополнительных заданий пока нет.</div>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <section class="kid-card">
+                <div class="kid-card-title"><span class="kid-icon small">?</span><h2>Рекомендации системы</h2></div>
+                {% for recommendation in recommendations %}
+                <div class="kid-note">{{ recommendation.recommendation_text }}</div>
+                {% empty %}
+                <div class="kid-note">Выберите тему в учебном маршруте и пройдите первый тест.</div>
+                {% endfor %}
+            </section>
+
+            <section class="kid-card">
+                <div class="kid-card-title"><span class="kid-icon small">⚙</span><h2>Подобрано системой</h2></div>
+                <div class="kid-task-list">
+                    {% for task in adaptive_tasks %}
+                    <div class="kid-task-row">
+                        <div><strong>{{ task.title }}</strong><p>{{ task.lesson.module.title }}</p><span class="badge cyan">{{ current_level_label }}</span></div>
+                        <a class="btn secondary small" href="{% url 'task_detail' task.id %}">Открыть</a>
+                    </div>
+                    {% empty %}
+                    <div class="empty">Задания этого уровня появятся после наполнения курса.</div>
+                    {% endfor %}
+                </div>
+                <div class="kid-adaptive-tests">
+                    {% for test in adaptive_tests %}
+                    <a href="{% url 'test_detail' test.id %}">{{ test.title }}</a>
+                    {% empty %}
+                    <span class="muted">Адаптивные тесты появятся после наполнения курса.</span>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <section class="kid-card">
+                <div class="kid-card-title"><span class="kid-icon small">▥</span><h2>Последние результаты</h2></div>
+                {% for result in test_results|slice:":3" %}
+                <div class="kid-result-row"><span>{{ result.test.title }}</span><strong>{{ result.percent_result }}%</strong></div>
+                {% empty %}
+                <div class="kid-result-row"><span>Результаты появятся после тестов</span><strong>—</strong></div>
+                {% endfor %}
+            </section>
+
+            <section class="kid-card route-hint-card">
+                <div class="kid-card-title"><span class="kid-icon small">✓</span><h2>Как выбрать тему</h2></div>
+                <div class="route-hint-list">
+                    <div><strong>1</strong><span>Откройте нужный модуль в центре страницы.</span></div>
+                    <div><strong>2</strong><span>Выберите урок, практику или тест внутри темы.</span></div>
+                    <div><strong>3</strong><span>После теста система обновит уровень и рекомендации.</span></div>
+                </div>
+            </section>
+
+            {% comment %}
+            Тесты и задания отображаются внутри учебного маршрута, чтобы ребенку было проще выбрать тему.
+            {% endcomment %}
+            <section class="kid-card hidden-legacy-dashboard">
+                <div class="kid-card-title"><span class="kid-icon small">☷</span><h2>Текущие задания</h2></div>
+                <div class="kid-task-list">
+                    {% for task in current_tasks %}
+                    <div class="kid-task-row">
+                        <div><strong>{{ task.title }}</strong><p>{{ task.lesson.title }}</p><span class="badge {% if task.difficulty_level == 1 %}green{% elif task.difficulty_level == 2 %}cyan{% else %}red{% endif %}">{% if task.difficulty_level == 1 %}Легко{% elif task.difficulty_level == 2 %}Средне{% else %}Сложно{% endif %}</span></div>
+                        <a class="btn secondary small" href="{% url 'task_detail' task.id %}">Открыть</a>
+                    </div>
+                    {% empty %}
+                    <div class="empty">Задания пока не добавлены.</div>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <section class="kid-card hidden-legacy-dashboard">
+                <div class="kid-card-title"><span class="kid-icon small">✓</span><h2>Тесты</h2></div>
+                {% for test in current_tests %}
+                <div class="kid-test-box"><strong>{{ test.title }}</strong><p>{{ test.description }}</p><a class="btn secondary small" href="{% url 'test_detail' test.id %}">Пройти тест</a></div>
+                {% empty %}
+                <div class="empty">Тесты пока не добавлены.</div>
+                {% endfor %}
+            </section>
+
+            <section class="kid-message-card">
+                <div><strong>Отличная работа!</strong><p>Продолжай в том же духе и ты станешь настоящим программистом.</p></div>
+                <img src="{% static 'learning/img/mascots/mascot-k1.png' %}" alt="">
+            </section>
+        </aside>
+    </div>
+</section>
+{% endblock %}

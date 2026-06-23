@@ -1,0 +1,49 @@
+﻿{% extends 'learning/base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="auth-layout">
+    <form class="form-card register-card" method="post">
+        {% csrf_token %}
+        <div class="eyebrow">Создание учетной записи</div>
+        <h1>Регистрация</h1>
+        <p class="muted">Заполните данные пользователя, выберите роль и создайте доступ к личному кабинету.</p>
+
+        <div class="form-grid">
+            <div class="form-field"><label>Имя</label><input type="text" name="first_name" value="{{ form_data.first_name }}" required></div>
+            <div class="form-field"><label>Фамилия</label><input type="text" name="last_name" value="{{ form_data.last_name }}" required></div>
+            <div class="form-field"><label>Логин</label><input type="text" name="username" value="{{ form_data.username }}" required></div>
+            <div class="form-field"><label>Email</label><input type="email" name="email" value="{{ form_data.email }}" required></div>
+            <div class="form-field"><label>Пароль</label><input type="password" name="password" required></div>
+            <div class="form-field"><label>Повтор пароля</label><input type="password" name="password_confirm" required></div>
+            <div class="form-field"><label>Роль пользователя</label><select name="role" required><option value="student" {% if form_data.role == 'student' %}selected{% endif %}>Ребенок</option><option value="tutor" {% if form_data.role == 'tutor' %}selected{% endif %}>Тьютор</option></select></div>
+            <div class="form-field"><label>Возраст ребенка</label><input type="number" name="age" min="6" max="15" value="{{ form_data.age|default:'10' }}"><small class="field-help">Указывается только для роли ребенка</small></div>
+            <div class="form-field avatar-picker-field">
+                <label>Аватар ребенка</label>
+                <div class="avatar-choice-row">
+                    {% for value, label in avatar_choices %}
+                    <label class="avatar-choice">
+                        <input type="radio" name="avatar" value="{{ value }}" {% if form_data.avatar == value or not form_data.avatar and forloop.first %}checked{% endif %}>
+                        <span class="avatar-swatch {{ value }}">{{ label }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+                <small class="field-help">Аватар можно будет изменить в личном кабинете ребенка.</small>
+            </div>
+        </div>
+
+        <div class="actions"><button class="btn secondary" type="submit">Создать аккаунт</button><a class="btn ghost" href="{% url 'login' %}">Уже есть аккаунт?</a></div>
+        {% if error %}<div class="error">{{ error }}</div>{% endif %}
+    </form>
+
+    <aside class="auth-visual panel">
+        <img class="auth-mascot" src="{% static 'learning/img/mascot.png' %}" alt="">
+        <div class="auth-note">
+            <h2>Начните обучение</h2>
+            <div class="list-row"><span>Индивидуальный уровень</span><span class="badge cyan">адаптация</span></div>
+            <div class="list-row"><span>Курсы и тесты</span><span class="badge">контент</span></div>
+            <div class="list-row"><span>Прогресс ученика</span><span class="badge green">статистика</span></div>
+        </div>
+    </aside>
+</section>
+{% endblock %}

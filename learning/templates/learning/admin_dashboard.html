@@ -1,0 +1,76 @@
+﻿{% extends 'learning/base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="admin-board">
+    <aside class="admin-board-sidebar">
+        <a class="admin-menu-item active" href="/admin/auth/user/">Пользователи</a>
+        <a class="admin-menu-item" href="/admin/auth/group/">Роли</a>
+        <a class="admin-menu-item" href="/admin/learning/course/">Курсы</a>
+        <a class="admin-menu-item" href="/admin/learning/module/">Модули</a>
+        <a class="admin-menu-item" href="/admin/learning/lesson/">Уроки</a>
+        <a class="admin-menu-item" href="/admin/learning/task/">Задания</a>
+        <a class="admin-menu-item" href="/admin/learning/test/">Тесты</a>
+        <a class="admin-menu-item" href="/admin/learning/question/">Вопросы</a>
+        <a class="admin-menu-item" href="/admin/learning/testresult/">Результаты</a>
+        <div class="admin-menu-separator"></div>
+        <a class="admin-menu-item" href="/admin/">Настройки</a>
+        <img class="admin-sidebar-mascot" src="{% static 'learning/img/mascots/mascot-k1.png' %}" alt="">
+    </aside>
+
+    <main class="admin-board-main">
+        <div class="admin-title-row">
+            <div>
+                <h1>Личный кабинет администратора</h1>
+                <p class="muted">Управление пользователями, курсами и учебным контентом</p>
+            </div>
+        </div>
+
+        <div class="admin-stats-grid">
+            <div class="admin-stat-card cyan"><div class="stat-icon">U</div><div><small>Пользователи</small><strong>{{ users_count }}</strong><span>Активных: {{ users_count }}</span></div></div>
+            <div class="admin-stat-card yellow"><div class="stat-icon">C</div><div><small>Курсы</small><strong>{{ courses_count }}</strong><span>Опубликованных: {{ courses_count }}</span></div></div>
+            <div class="admin-stat-card red"><div class="stat-icon">T</div><div><small>Задания</small><strong>{{ tasks_count }}</strong><span>Активных: {{ tasks_count }}</span></div></div>
+            <div class="admin-stat-card purple"><div class="stat-icon">Q</div><div><small>Тесты</small><strong>{{ tests_count }}</strong><span>Активных: {{ tests_count }}</span></div></div>
+        </div>
+
+        <div class="admin-content-grid">
+            <section class="admin-card admin-users-card">
+                <h2>Пользователи системы</h2>
+                <table class="admin-users-table">
+                    <tr><th>Имя</th><th>Роль</th><th>Email</th><th>Статус</th><th>Действия</th></tr>
+                    {% for row in user_rows %}
+                    <tr>
+                        <td><div class="admin-user-cell"><div class="admin-user-avatar">{{ row.user.first_name|first|default:row.user.username|first }}</div><span>{{ row.user.first_name|default:row.user.username }} {{ row.user.last_name }}</span></div></td>
+                        <td><span class="role-pill {{ row.role_class }}">{{ row.role }}</span></td>
+                        <td>{{ row.user.email|default:'не указан' }}</td>
+                        <td>{% if row.user.is_active %}<span class="status-pill active">Активен</span>{% else %}<span class="status-pill blocked">Заблокирован</span>{% endif %}</td>
+                        <td><div class="admin-actions"><a href="/admin/auth/user/{{ row.user.id }}/change/">Изменить</a><button type="button">Блокировать</button></div></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5">Пользователи пока не добавлены.</td></tr>
+                    {% endfor %}
+                </table>
+                <div class="admin-table-footer"><span>Всего пользователей: {{ users_count }}</span><div><button type="button">‹</button><button class="active" type="button">1</button><button type="button">2</button><button type="button">›</button></div></div>
+            </section>
+
+            <aside class="admin-side-column">
+                <section class="admin-card">
+                    <h2>Быстрые действия</h2>
+                    <a class="quick-action yellow" href="/admin/learning/course/add/">Добавить курс</a>
+                    <a class="quick-action cyan" href="/admin/learning/task/add/">Создать задание</a>
+                    <a class="quick-action red" href="/admin/learning/test/add/">Добавить тест</a>
+                    <a class="quick-action green" href="/admin/auth/group/">Назначить роль</a>
+                </section>
+
+                <section class="admin-card">
+                    <h2>Контент</h2>
+                    <div class="content-progress"><div><span>Уроки</span><b>{{ lessons_count }} / 250</b></div><div class="progress"><span style="width: 73%;"></span></div></div>
+                    <div class="content-progress"><div><span>Модули</span><b>{{ modules_count }} / 80</b></div><div class="progress yellow-line"><span style="width: 58%;"></span></div></div>
+                    <div class="content-progress"><div><span>Вопросы</span><b>652 / 1000</b></div><div class="progress red-line"><span style="width: 65%;"></span></div></div>
+                    <div class="content-progress"><div><span>Общий прогресс контента</span><b>73%</b></div><div class="progress"><span style="width: 73%;"></span></div></div>
+                </section>
+            </aside>
+        </div>
+    </main>
+</section>
+{% endblock %}

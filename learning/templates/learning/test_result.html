@@ -1,0 +1,103 @@
+﻿{% extends 'learning/base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="result-shell">
+    <aside class="result-profile panel">
+        <div class="result-avatar">{{ profile.user.first_name|first|default:'У' }}</div>
+        <h2>{{ profile.user.first_name|default:profile.user.username }}</h2>
+        <span class="badge cyan">Текущий уровень: {{ difficulty_after_label }}</span>
+        <div class="result-profile-score">
+            <span>Общий балл</span>
+            <strong>{{ profile.total_score }}</strong>
+        </div>
+        <div class="progress"><span style="width: {{ percent_result }}%;"></span></div>
+        <p><strong>{{ percent_result }}%</strong> результат теста</p>
+        <img src="{% static 'learning/img/mascots/mascot-k1.png' %}" alt="Маскот KiberOne">
+    </aside>
+
+    <main class="result-main">
+        <section class="panel result-hero-card">
+            <div>
+                <div class="eyebrow">Результат тестирования</div>
+                <h1>{{ test.title }}</h1>
+                <p class="muted">Система проверила ответы, сохранила результат и обновила уровень сложности ученика.</p>
+            </div>
+            <span class="badge">{{ test.module.title }}</span>
+        </section>
+
+        <section class="result-metrics-grid">
+            <div class="metric-card"><span>Итоговый балл</span><strong>{{ correct_answers }}/{{ total_questions }}</strong></div>
+            <div class="metric-card"><span>Успешность</span><strong>{{ percent_result }}%</strong></div>
+            <div class="metric-card"><span>Уровень до</span><strong>{{ difficulty_before_label }}</strong></div>
+            <div class="metric-card"><span>Уровень после</span><strong>{{ difficulty_after_label }}</strong></div>
+        </section>
+
+        <section class="panel adaptation-card">
+            <div class="section-title-row">
+                <div>
+                    <div class="eyebrow">Адаптация</div>
+                    <h2>Новый маршрут обучения</h2>
+                </div>
+                <span class="badge green">сохранено</span>
+            </div>
+            <div class="adaptation-steps">
+                <div><span>1</span><strong>Ответы</strong><small>проверка теста</small></div>
+                <b></b>
+                <div><span>2</span><strong>{{ percent_result }}%</strong><small>расчет результата</small></div>
+                <b></b>
+                <div><span>3</span><strong>{{ difficulty_after_label|capfirst }}</strong><small>подбор заданий</small></div>
+            </div>
+            <div class="recommendation-box">{{ recommendation }}</div>
+        </section>
+
+        <section class="panel">
+            <h2>История результатов</h2>
+            <table class="clean-table">
+                <thead>
+                    <tr>
+                        <th>Тест</th>
+                        <th>Результат</th>
+                        <th>Уровень до</th>
+                        <th>Уровень после</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in latest_results %}
+                        <tr>
+                            <td>{{ item.test.title }}</td>
+                            <td><span class="pill green">{{ item.percent_result|floatformat:1 }}%</span></td>
+                            <td>{{ item.difficulty_before }}</td>
+                            <td>{{ item.difficulty_after }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <aside class="result-actions-column">
+        <section class="panel">
+            <h2>Следующие действия</h2>
+            <div class="action-stack">
+                {% if next_task %}
+                    <a class="btn full" href="{% url 'task_detail' next_task.id %}">Задание уровня {{ difficulty_after_label }}</a>
+                {% endif %}
+                {% if next_test %}
+                    <a class="btn full" href="{% url 'test_detail' next_test.id %}">Тест уровня {{ difficulty_after_label }}</a>
+                {% endif %}
+                {% if repeat_lesson %}
+                    <a class="btn secondary full" href="{% url 'lesson_detail' repeat_lesson.id %}">Повторить тему</a>
+                {% endif %}
+                <a class="btn dark full" href="{% url 'dashboard' %}">Вернуться в кабинет</a>
+            </div>
+        </section>
+
+        <section class="panel info-panel">
+            <h2>Что произошло?</h2>
+            <p class="muted">Результат сохранен в базе данных. На его основе обновлен прогресс и сформирована рекомендация.</p>
+        </section>
+    </aside>
+</section>
+{% endblock %}
+

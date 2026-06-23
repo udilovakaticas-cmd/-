@@ -1,0 +1,107 @@
+﻿{% extends 'learning/base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="course-shell">
+    <section class="course-hero panel">
+        <div>
+            <div class="eyebrow">Учебный курс</div>
+            <h1>{{ course.title }}</h1>
+            <p class="muted">{{ course.description }}</p>
+            <div class="course-hero-actions">
+                <a class="btn secondary" href="{% url 'dashboard' %}">Вернуться в кабинет</a>
+                <span class="badge cyan">Возраст: {{ course.age_min }}-{{ course.age_max }}</span>
+            </div>
+        </div>
+        <img src="{% static 'learning/img/mascots/mascot-laptop.png' %}" alt="Маскот KiberOne">
+    </section>
+
+    <div class="course-layout">
+        <aside class="course-sidebar panel">
+            <h2>Структура курса</h2>
+            <div class="course-stat-list">
+                <div><span>Модулей</span><strong>{{ modules|length }}</strong></div>
+                <div><span>Разделы</span><strong>Уроки / Задания / Тесты</strong></div>
+                <div><span>Статус</span><strong>{% if course.is_active %}Активен{% else %}Неактивен{% endif %}</strong></div>
+            </div>
+            <div class="progress"><span style="width: 42%;"></span></div>
+            <p class="muted">Откройте нужный модуль и выберите: сначала урок, затем практическое задание и тест.</p>
+        </aside>
+
+        <main class="course-modules panel">
+            <div class="section-title-row">
+                <div>
+                    <div class="eyebrow">Содержание</div>
+                    <h2>Модули курса</h2>
+                </div>
+                <span class="badge">{{ modules|length }} модулей</span>
+            </div>
+
+            <div class="course-module-list">
+                {% for module in modules %}
+                    <article class="course-module-card">
+                        <div class="course-module-head">
+                            <span>{{ forloop.counter }}</span>
+                            <div>
+                                <h3>{{ module.title }}</h3>
+                                <p class="muted">{{ module.description }}</p>
+                            </div>
+                            <strong>Уровень {{ module.difficulty_level }}</strong>
+                        </div>
+
+                        <div class="course-accordion-list">
+                            <details class="course-details" open>
+                                <summary>Уроки</summary>
+                                <div class="mini-list">
+                                    {% for lesson in module.lessons.all %}
+                                        <a href="{% url 'lesson_detail' lesson.id %}">
+                                            <span>{{ lesson.title }}</span>
+                                            <strong>открыть</strong>
+                                        </a>
+                                    {% empty %}
+                                        <p class="muted">Уроки пока не добавлены.</p>
+                                    {% endfor %}
+                                </div>
+                            </details>
+
+                            <details class="course-details">
+                                <summary>Практические задания</summary>
+                                <div class="mini-list">
+                                    {% for lesson in module.lessons.all %}
+                                        {% for task in lesson.tasks.all %}
+                                            <a href="{% url 'task_detail' task.id %}">
+                                                <span>{{ task.title }}</span>
+                                                <strong>выполнить</strong>
+                                            </a>
+                                        {% empty %}
+                                            <p class="muted">В уроке «{{ lesson.title }}» задания пока не добавлены.</p>
+                                        {% endfor %}
+                                    {% empty %}
+                                        <p class="muted">Сначала добавьте уроки.</p>
+                                    {% endfor %}
+                                </div>
+                            </details>
+
+                            <details class="course-details">
+                                <summary>Тесты</summary>
+                                <div class="mini-list">
+                                    {% for test in module.tests.all %}
+                                        <a href="{% url 'test_detail' test.id %}">
+                                            <span>{{ test.title }}</span>
+                                            <strong>пройти</strong>
+                                        </a>
+                                    {% empty %}
+                                        <p class="muted">Тесты пока не добавлены.</p>
+                                    {% endfor %}
+                                </div>
+                            </details>
+                        </div>
+                    </article>
+                {% empty %}
+                    <div class="empty">Модули пока не добавлены.</div>
+                {% endfor %}
+            </div>
+        </main>
+    </div>
+</section>
+{% endblock %}

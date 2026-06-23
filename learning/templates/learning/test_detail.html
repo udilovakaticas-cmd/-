@@ -1,0 +1,171 @@
+﻿{% extends 'learning/base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="test-page-grid">
+    <aside class="test-structure panel">
+        <h2>Структура теста</h2>
+        <div class="test-question-list">
+            {% for question in questions %}
+            <button class="test-question-nav {% if forloop.first %}active{% endif %}" type="button" data-question-nav="{{ forloop.counter0 }}"><span>{{ forloop.counter }}</span> Вопрос {{ forloop.counter }}</button>
+            {% endfor %}
+        </div>
+        <div class="test-legend">
+            <div><span class="dot done"></span> Ответ дан</div>
+            <div><span class="dot current"></span> Текущий вопрос</div>
+            <div><span class="dot empty-dot"></span> Ответ не дан</div>
+        </div>
+        <div class="test-mascot-box">
+            <img src="{% static 'learning/img/mascots/mascot-k1.png' %}" alt="">
+        </div>
+    </aside>
+
+    <form class="test-main-card panel" method="post" id="step-test-form" data-total-questions="{{ questions|length }}">
+        {% csrf_token %}
+        <div class="test-title-row">
+            <div>
+                <div class="eyebrow">Модуль тестирования</div>
+                <h1>{{ test.title }}</h1>
+                <p class="muted">{{ test.description }}</p>
+            </div>
+            <span class="badge cyan">Сложность: {{ test_level_label }}</span>
+        </div>
+        {% if adaptive_mode %}
+        <div class="adaptive-strip test-adaptive-strip">
+            <div>
+                <strong>Адаптивный режим включен</strong>
+                <span>Вопросы подобраны под текущий уровень ученика: {{ test_level_label }}.</span>
+            </div>
+            <span class="badge cyan">персонально</span>
+        </div>
+        {% endif %}
+        <div class="progress test-progress"><span id="test-progress-fill" style="width: 0%;"></span></div>
+        {% if error %}<div class="error">{{ error }}</div>{% endif %}
+        <div class="test-step-error" id="test-step-error" hidden>Выберите ответ, чтобы перейти дальше.</div>
+
+        {% for question in questions %}
+        <section class="test-question-card" data-question-step="{{ forloop.counter0 }}" {% if not forloop.first %}hidden{% endif %}>
+            <div class="profile-row" style="justify-content: space-between;">
+                <h2>Вопрос {{ forloop.counter }} из {{ questions|length }}</h2>
+                <span class="badge">Баллы: {{ question.points }}</span>
+            </div>
+            <h3>{{ question.question_text }}</h3>
+            <div class="test-answer-list">
+                {% for answer in question.answers.all %}
+                <label class="test-answer-option">
+                    <input type="radio" name="question_{{ question.id }}" value="{{ answer.id }}" required>
+                    <span class="scratch-block">{{ answer.answer_text }}</span>
+                </label>
+                {% endfor %}
+            </div>
+        </section>
+        {% empty %}
+        <div class="empty">Вопросы пока не добавлены.</div>
+        {% endfor %}
+
+        <div class="test-warning">Отвечайте на вопросы по одному. Завершить тест можно на последнем вопросе.</div>
+        <div class="actions test-actions">
+            <a class="btn ghost" href="{% url 'dashboard' %}">В кабинет</a>
+            <button class="btn ghost" type="button" id="test-prev-btn">Назад</button>
+            <button class="btn secondary" type="button" id="test-next-btn">Далее</button>
+            <button class="btn secondary" type="submit" id="test-submit-btn" hidden>Завершить тест</button>
+        </div>
+    </form>
+
+    <aside class="test-side-column">
+        <section class="panel">
+            <h2>Проверка результата</h2>
+            <div class="result-check-row"><span>✅ Правильные ответы</span><strong>—</strong></div>
+            <div class="result-check-row"><span>📊 Процент успешности</span><strong>— %</strong></div>
+            <div class="result-check-row"><span>⭐ Итоговый балл</span><strong>— / {{ questions|length }}</strong></div>
+        </section>
+
+        <section class="panel" style="margin-top: 18px;">
+            <h2>Передача в адаптацию</h2>
+            <div class="adapt-flow"><div>Результат</div><span>→</span><div>Алгоритм</div><span>→</span><div>Новый уровень</div></div>
+        </section>
+
+        <section class="panel info-panel" style="margin-top: 18px;">
+            <h2>Как это работает?</h2>
+            <p class="muted">После завершения теста система проанализирует ответы и подберет задания, соответствующие вашему уровню.</p>
+        </section>
+    </aside>
+</section>
+
+<script>
+(() => {
+    const form = document.getElementById('step-test-form');
+    if (!form) return;
+
+    const steps = Array.from(form.querySelectorAll('[data-question-step]'));
+    const navButtons = Array.from(document.querySelectorAll('[data-question-nav]'));
+    const progressFill = document.getElementById('test-progress-fill');
+    const prevButton = document.getElementById('test-prev-btn');
+    const nextButton = document.getElementById('test-next-btn');
+    const submitButton = document.getElementById('test-submit-btn');
+    const stepError = document.getElementById('test-step-error');
+    let currentStep = 0;
+
+    const isAnswered = (index) => {
+        const step = steps[index];
+        return !!step && !!step.querySelector('input[type="radio"]:checked');
+    };
+
+    const updateView = () => {
+        steps.forEach((step, index) => {
+            step.hidden = index !== currentStep;
+        });
+
+        navButtons.forEach((button, index) => {
+            button.classList.toggle('active', index === currentStep);
+            button.classList.toggle('answered', isAnswered(index));
+        });
+
+        const total = Math.max(steps.length, 1);
+        const answeredCount = steps.filter((_, index) => isAnswered(index)).length;
+        progressFill.style.width = `${Math.round(answeredCount / total * 100)}%`;
+
+        prevButton.hidden = currentStep === 0;
+        nextButton.hidden = currentStep === steps.length - 1;
+        submitButton.hidden = currentStep !== steps.length - 1;
+        stepError.hidden = true;
+    };
+
+    const goToStep = (index) => {
+        currentStep = Math.max(0, Math.min(index, steps.length - 1));
+        updateView();
+    };
+
+    nextButton.addEventListener('click', () => {
+        if (!isAnswered(currentStep)) {
+            stepError.hidden = false;
+            return;
+        }
+        goToStep(currentStep + 1);
+    });
+
+    prevButton.addEventListener('click', () => goToStep(currentStep - 1));
+
+    navButtons.forEach((button, index) => {
+        button.addEventListener('click', () => goToStep(index));
+    });
+
+    form.addEventListener('change', (event) => {
+        if (event.target.matches('input[type="radio"]')) {
+            updateView();
+        }
+    });
+
+    form.addEventListener('submit', (event) => {
+        const firstMissing = steps.findIndex((_, index) => !isAnswered(index));
+        if (firstMissing !== -1) {
+            event.preventDefault();
+            goToStep(firstMissing);
+            stepError.hidden = false;
+        }
+    });
+
+    updateView();
+})();
+</script>
+{% endblock %}
