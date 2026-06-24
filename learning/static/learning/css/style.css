@@ -105,6 +105,35 @@
             padding: 66px 32px 42px;
         }
 
+        .site-footer {
+            padding: 22px 32px 28px;
+            color: var(--muted);
+        }
+
+        .site-footer-inner {
+            width: min(1560px, 100%);
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            padding-top: 18px;
+            border-top: 1px solid rgba(101, 113, 132, 0.22);
+            font-size: 12px;
+            line-height: 1.45;
+        }
+
+        .site-footer strong {
+            flex: 0 0 auto;
+            color: var(--graphite);
+            font-size: 13px;
+        }
+
+        .site-footer span {
+            max-width: 920px;
+            text-align: right;
+        }
+
         .hero {
             min-height: 430px;
             display: grid;
@@ -286,6 +315,9 @@
         @media (max-width: 720px) {
             .topbar { height: auto; padding: 18px; align-items: flex-start; flex-direction: column; }
             .page { padding: 18px; }
+            .site-footer { padding: 16px 18px 24px; }
+            .site-footer-inner { align-items: flex-start; flex-direction: column; gap: 8px; }
+            .site-footer span { text-align: left; }
             h1 { font-size: 30px; }
             .form-grid, .metric-grid.four, .info-grid, .card-grid { grid-template-columns: 1fr; }
             .hero-panel { padding: 28px; }
